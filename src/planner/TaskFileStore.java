@@ -11,7 +11,7 @@ package planner;
  * Morelli, R., & Walde, R. (2016). Java, Java, Java: Object-Oriented Problem Solving.
  * https://open.umn.edu/opentextbooks/textbooks/java-java-java-object-oriented-problem-solving
  *
- * Version/date: November 18, 2026
+ * Version/date: November 24, 2026
  *
  * Responsibilities of class: see the class description below
  */
@@ -58,10 +58,23 @@ public final class TaskFileStore {
             lines.add(String.join("\t", type, escape(task.getTitle()), escape(task.getCourse()),
                     task.getDueDate().toString(), String.valueOf(task.isComplete()), escape(task.getDetails())));
         }
-        Path temp = file.resolveSibling(file.getFileName() + ".tmp");
+        Path destination = file.toAbsolutePath();
         try {
-            Files.write(temp, lines, StandardCharsets.UTF_8);
-            Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
+            if (Files.isDirectory(destination)) {
+                throw new IOException("Destination is a directory");
+            }
+            Path temp = Files.createTempFile(destination.getParent(), ".study-task-planner-", ".tmp");
+            try {
+                Files.write(temp, lines, StandardCharsets.UTF_8);
+                Files.move(temp, destination, StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException error) {
+                try {
+                    Files.deleteIfExists(temp);
+                } catch (IOException cleanupError) {
+                    error.addSuppressed(cleanupError);
+                }
+                throw error;
+            }
         } catch (IOException error) {
             throw new PlannerException("Could not save to " + file + ": " + error.getMessage(), error);
         }

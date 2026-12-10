@@ -11,7 +11,7 @@ package planner;
  * Morelli, R., & Walde, R. (2016). Java, Java, Java: Object-Oriented Problem Solving.
  * https://open.umn.edu/opentextbooks/textbooks/java-java-java-object-oriented-problem-solving
  *
- * Version/date: November 18, 2026
+ * Version/date: December 3, 2026
  *
  * Responsibilities of class: see the class description below
  */
@@ -48,7 +48,7 @@ public final class PlannerWindow extends JFrame {
     };
     private final JTable table = new JTable(rows);
     private final JLabel summary = new JLabel();
-    private final JLabel status = new JLabel("Week 3 - tasks can be saved to and loaded from a file");
+    private final JLabel status = new JLabel("Ready");
 
     /**
      * Connect a Swing view to an existing model.
@@ -56,17 +56,18 @@ public final class PlannerWindow extends JFrame {
      * @param model the planner data this window displays and changes
      */
     public PlannerWindow(PlannerModel model) {
-        super("Study Task Planner - Week 3");
+        super("Study Task Planner - Week 5");
         this.model = model;
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setSize(1000, 600);
         setLocationByPlatform(true);
 
         // Input form: labels on the first row, fields on the second
         JPanel form = new JPanel(new GridLayout(2, 5, 8, 5));
-        for (String label : new String[] { "Task type", "Title", "Course", "Due date (YYYY-MM-DD)",
-                "Requirements / topics" })
-            form.add(new JLabel(label));
+        form.add(labelFor("Task type", type));
+        form.add(labelFor("Title", title));
+        form.add(labelFor("Course", course));
+        form.add(labelFor("Due date (YYYY-MM-DD)", date));
+        form.add(labelFor("Requirements / topics", details));
         for (JComponent field : new JComponent[] { type, title, course, date, details })
             form.add(field);
 
@@ -77,21 +78,25 @@ public final class PlannerWindow extends JFrame {
         addButton(buttons, "Complete / reopen", this::toggleTask);
         addButton(buttons, "Remove", this::removeTask);
 
-        // Row for file, sort and filter controls
-        JPanel tools = new JPanel();
-        addButton(tools, "Save to file...", this::saveFile);
-        addButton(tools, "Load from file...", this::loadFile);
-        addButton(tools, "Sort by due date", this::sortTasks);
-        tools.add(new JLabel("Course filter:"));
-        tools.add(courseFilter);
-        incompleteOnly.addActionListener(event -> applyFilter());
-        tools.add(incompleteOnly);
-        addButton(tools, "Apply filter", this::applyFilter);
-        addButton(tools, "Clear filter", this::clearFilter);
+        // Keep file and filter controls on separate rows
+        JPanel fileControls = new JPanel();
+        addButton(fileControls, "Save to file...", this::saveFile);
+        addButton(fileControls, "Load from file...", this::loadFile);
+        addButton(fileControls, "Sort by due date", this::sortTasks);
 
-        JPanel buttonRows = new JPanel(new GridLayout(2, 1));
+        JPanel filterControls = new JPanel();
+        filterControls.add(labelFor("Course filter:", courseFilter));
+        courseFilter.addActionListener(event -> applyFilter());
+        filterControls.add(courseFilter);
+        incompleteOnly.addActionListener(event -> applyFilter());
+        filterControls.add(incompleteOnly);
+        addButton(filterControls, "Apply filter", this::applyFilter);
+        addButton(filterControls, "Clear filter", this::clearFilter);
+
+        JPanel buttonRows = new JPanel(new GridLayout(3, 1));
         buttonRows.add(buttons);
-        buttonRows.add(tools);
+        buttonRows.add(fileControls);
+        buttonRows.add(filterControls);
 
         JPanel top = new JPanel(new BorderLayout(8, 8));
         top.add(form, BorderLayout.CENTER);
@@ -107,13 +112,23 @@ public final class PlannerWindow extends JFrame {
         content.add(new JScrollPane(table), BorderLayout.CENTER);
         content.add(bottom, BorderLayout.SOUTH);
         setContentPane(content);
+        pack();
+        setMinimumSize(getSize());
+        setSize(Math.max(1000, getWidth()), Math.max(600, getHeight()));
 
+        table.getAccessibleContext().setAccessibleName("Study tasks");
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.getSelectionModel().addListSelectionListener(event -> {
             if (!event.getValueIsAdjusting())
                 fillSelection();
         });
         refresh(null);
+    }
+
+    private JLabel labelFor(String text, JComponent field) {
+        JLabel label = new JLabel(text);
+        label.setLabelFor(field);
+        return label;
     }
 
     /**

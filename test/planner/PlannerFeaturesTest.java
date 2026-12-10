@@ -11,7 +11,7 @@ package planner;
  * Morelli, R., & Walde, R. (2016). Java, Java, Java: Object-Oriented Problem Solving.
  * https://open.umn.edu/opentextbooks/textbooks/java-java-java-object-oriented-problem-solving
  *
- * Version/date: November 18, 2026
+ * Version/date: November 24, 2026
  *
  * Responsibilities of class: see the class description below
  */
@@ -143,5 +143,50 @@ public class PlannerFeaturesTest {
         List<StudyTask> loaded = TaskFileStore.load(file);
         assertEquals(1, loaded.size());
         assertTrue(loaded.get(0).isComplete());
+    }
+
+    @Test
+    void saveDoesNotOverwriteAnUnrelatedTemporaryName(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("tasks.txt");
+        Path unrelated = dir.resolve("tasks.txt.tmp");
+        Files.writeString(unrelated, "Leave this file alone");
+        TaskFileStore.save(sampleModel().getTasks(), file);
+        assertEquals("Leave this file alone", Files.readString(unrelated));
+        assertEquals(4, TaskFileStore.load(file).size());
+        try (var files = Files.list(dir)) {
+            assertEquals(2, files.count());
+        }
+    }
+
+    @Test
+    void saveRejectsDirectoryAndPreservesIt(@TempDir Path dir) throws Exception {
+        Path directory = Files.createDirectory(dir.resolve("tasks.txt"));
+        assertThrows(PlannerException.class, () -> TaskFileStore.save(List.of(), directory));
+        assertTrue(Files.isDirectory(directory));
+        try (var files = Files.list(dir)) {
+            assertEquals(1, files.count());
+        }
+    }
+
+    @Test
+    void emptyPlanReplacesPreviouslySavedTasks(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("tasks.txt");
+        TaskFileStore.save(sampleModel().getTasks(), file);
+        TaskFileStore.save(List.of(), file);
+        assertTrue(TaskFileStore.load(file).isEmpty());
+    }
+
+    @Test
+    void malformedLaterRecordDoesNotReplaceExistingTasks(@TempDir Path dir) throws Exception {
+        PlannerModel model = sampleModel();
+        List<StudyTask> before = model.getTasks();
+        Path file = dir.resolve("broken.txt");
+        Files.writeString(file, "# StudyTaskPlanner v1\n"
+                + "EXAM\tValid\tCISC191\t2026-11-30\tfalse\tTopics\n"
+                + "ASSIGNMENT\tInvalid\tCISC191\t2026-11-31\tfalse\tTest\n");
+        PlannerException error = assertThrows(PlannerException.class,
+                () -> model.replaceAll(TaskFileStore.load(file)));
+        assertTrue(error.getMessage().startsWith("Line 3"));
+        assertEquals(before, model.getTasks());
     }
 }

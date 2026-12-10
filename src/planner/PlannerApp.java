@@ -11,14 +11,14 @@ package planner;
  * Morelli, R., & Walde, R. (2016). Java, Java, Java: Object-Oriented Problem Solving.
  * https://open.umn.edu/opentextbooks/textbooks/java-java-java-object-oriented-problem-solving
  *
- * Version/date: November 18, 2026
+ * Version/date: December 3, 2026
  *
  * Responsibilities of class: see the class description below
  */
 
 import javax.swing.SwingUtilities;
 
-/** Launch the Week 3 Swing planner application */
+/** Launch the Swing planner application */
 public final class PlannerApp {
     private PlannerApp() { }
 

@@ -11,6 +11,20 @@ Week 3 builds on the Week 2 model and window (StudyTask, AssignmentTask, ExamTas
 - **Seven-day summary:** `countDueWithin`, `countOverdue` and `dueSummary` count incomplete tasks due in the next seven days and overdue tasks; the window shows the line under the table.
 - **Tests:** 16 JUnit 5 tests (7 from Week 2 in `PlannerModelTest`, 9 new in `PlannerFeaturesTest`) cover sorting, filtering, the seven-day window edges, round-trip save/load, and damaged or missing files.
 
+## Week 4
+
+- Save through a temporary file with a unique name so the planner leaves other files alone and cleans up its temporary file if the save fails.
+- Reject directory paths when saving. Keep the file format compatible with Week 3.
+- Keep file and filter controls on separate rows so Clear filter stays visible at startup.
+- Add four regression tests for the temporary filename, directory rejection, replacing saved tasks with an empty plan, and preserving the existing plan after a later malformed record.
+
+## Week 5
+
+- Associate the form labels with their input fields and give the task table the accessible name "Study tasks."
+- Apply the course filter when Enter is pressed in the filter field.
+- Measure the layout before setting the minimum window size so the controls stay visible.
+- Preserve the existing file format. All 20 JUnit 5 tests pass with Java 21.
+
 ## How to run
 
 Import the Eclipse project with Java 21 and JUnit 5. The src folder contains application code; test contains JUnit tests.
@@ -19,10 +33,9 @@ Import the Eclipse project with Java 21 and JUnit 5. The src folder contains app
 - Run `planner.PlannerDemo` as a Java Application to print a demonstration of the model, sorting, filtering, the seven-day summary, and saving/loading with a good and a damaged file.
 - Run `planner.PlannerModelTest` and `planner.PlannerFeaturesTest` as JUnit 5 tests.
 
-Later milestones: more input-handling testing and layout refinement.
+Remaining milestones: final testing, documentation, and the demonstration video.
 
-Week 3 commit: pending, to be pushed by the student.
-Repository baseline: https://github.com/AakashMandyam/cisc191-project at 415a0af7ad74684482ef449f8ef9af99920e5869
+Repository baseline: https://github.com/AakashMandyam/cisc191-project with the Week 3 merge at 7a4eff96dd2f06e0f7c06e2231a7ea5a798c6de2
 No open-source license has been selected.
 
 ## References
